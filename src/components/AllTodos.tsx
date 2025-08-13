@@ -6,7 +6,7 @@ import { useTodos } from "@/context/TodoContext";
 import { useEffect } from "react";
 
 const AllTodos = () => {
-  const { allTodos, setAllTodos, errorMessage } = useTodos();
+  const { allTodos, setAllTodos, } = useTodos();
   useEffect(() => {
     const getAllTodos = async () => {
       try {
@@ -26,11 +26,6 @@ const AllTodos = () => {
     getAllTodos();
   }, []);
 
-  const handleDelete = (id: string) => {
-    const todosAfterDelete = allTodos.filter((todo) => todo._id !== id);
-    setAllTodos(todosAfterDelete);
-  };
-
   return (
     <AnimatePresence>
       {allTodos.length > 0 ? (
@@ -40,7 +35,7 @@ const AllTodos = () => {
           </li>
         ))
       ) : (
-        <p className="text-center mt-8 opacity-50">No todos to shown</p>
+        <p className="mt-8 text-center opacity-50">No todos to shown</p>
       )}
     </AnimatePresence>
   );

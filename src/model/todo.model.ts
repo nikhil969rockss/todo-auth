@@ -7,10 +7,10 @@ const todoSchema = new mongoose.Schema({
     trim: true,
   },
 
-  isCompleted :{
-    type:Boolean,
-    default:false
-  }
+  isCompleted: {
+    type: Boolean,
+    default: false,
+  },
 });
 const Todo = mongoose.models.Todo || mongoose.model("Todo", todoSchema);
 export default Todo;

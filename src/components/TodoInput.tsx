@@ -69,17 +69,18 @@ const TodoInput = () => {
       {/* Error div */}
       <AnimatePresence>
         {errorMessage && (
-          <motion.div 
-          initial={{
-            y:-100
-          }}
-          animate={{
-            y:0
-          }}
-          exit={{
-            y:-100
-          }}
-          className="absolute top-0 left-0 flex justify-center items-center gap-1 bg-gray-800/40 w-full p-2 rounded-bl-md rounded-br-md">
+          <motion.div
+            initial={{
+              y: -100,
+            }}
+            animate={{
+              y: 0,
+            }}
+            exit={{
+              y: -100,
+            }}
+            className="absolute top-0 left-0 flex w-full items-center justify-center gap-1 rounded-br-md rounded-bl-md bg-gray-800/40 p-2"
+          >
             <RxCrossCircled />
             <p>{errorMessage}</p>
           </motion.div>
@@ -87,7 +88,7 @@ const TodoInput = () => {
       </AnimatePresence>
       <input
         ref={inputRef}
-        className="border border-white/10 flex-1 p-3 rounded-md"
+        className="flex-1 rounded-md border border-white/10 p-3"
         type="text"
         placeholder="Enter a Todo"
         value={todoInput}
@@ -95,7 +96,7 @@ const TodoInput = () => {
       />
 
       <button
-        className=" bg-blue-500 cursor-pointer text-white p-2 rounded-md"
+        className="cursor-pointer rounded-md bg-blue-500 p-2 text-white"
         type="submit"
       >
         {loading ? (

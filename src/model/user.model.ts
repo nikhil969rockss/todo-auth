@@ -30,7 +30,7 @@ const userSchema = new mongoose.Schema<IUserSchema>(
   },
   {
     timestamps: true,
-  }
+  },
 );
 const Todo = mongoose.models.Todo || mongoose.model("Todo", userSchema);
 export default Todo;

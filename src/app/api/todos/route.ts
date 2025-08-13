@@ -1,31 +1,46 @@
+import { ApiErrorResponse } from "@/lib/ApiErrorResponse";
 import { ApiResponse } from "@/lib/ApiResonse";
 import { connectToDb } from "@/lib/connectToDb";
 import Todo from "@/model/todo.model";
 
 export async function POST(request: Request) {
   await connectToDb();
-  const { title } = await request.json();
+  try {
+    const { title } = await request.json();
 
-  if (!title) {
-    return ApiResponse("Title is required", null, 400);
+    if (!title) {
+      return ApiResponse("Title is required", null, 400);
+    }
+    const newTodo = await Todo.create({
+      title,
+    });
+
+    return ApiResponse("Todo created", newTodo, 201);
+  } catch (error) {
+    console.log("Error in POST handler for todos", error);
+    if (error instanceof Error) {
+      return ApiErrorResponse("something went wrong", error, 500);
+    }
   }
-  const newTodo = await Todo.create({
-    title,
-  });
-
-  return ApiResponse("Todo created", newTodo, 201);
 }
 
 export async function GET(request: Request) {
   await connectToDb();
 
-  const allTodos = await Todo.find();
+  try {
+    const allTodos = await Todo.find();
 
-  if (!allTodos) {
-    return ApiResponse("No Todos to shown", null, 400);
+    if (!allTodos) {
+      return ApiResponse("No Todos to shown", null, 400);
+    }
+
+    return ApiResponse("success", allTodos, 200);
+  } catch (error) {
+    console.log("Error in GET handler for todos", error);
+    if (error instanceof Error) {
+      return ApiErrorResponse("something went wrong", error, 500);
+    }
   }
-
-  return ApiResponse("success", allTodos, 200);
 
   // if you want to use (.id) only not (_id) in front end
   /* 
