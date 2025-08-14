@@ -1,4 +1,5 @@
 import mongoose, { Document } from "mongoose";
+import bcrypt from "bcrypt";
 
 interface IUserSchema extends Document {
   fullname: string;
@@ -32,5 +33,17 @@ const userSchema = new mongoose.Schema<IUserSchema>(
     timestamps: true,
   },
 );
+userSchema.statics.hashPassword = async function (password) {
+  return await bcrypt.hash(password, 10);
+};
+
+userSchema.methods.comparePassword = async function (password: any) {
+  return await bcrypt.compare(this.password, password);
+};
+
+userSchema.methods.generateToken = function () {
+  //NOTE:if needed jsonwebtoken
+};
+
 const Todo = mongoose.models.Todo || mongoose.model("Todo", userSchema);
 export default Todo;
