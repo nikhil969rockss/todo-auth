@@ -1,3 +1,5 @@
+import validator from "validator";
+
 type FormDetails = {
   name?: string;
   email: string;
@@ -7,14 +9,15 @@ type FormDetails = {
 export function validateFormData(formDetails: FormDetails) {
   let isError = false;
   let errorIn = "";
-  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  //const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  // if not using any library..
 
   if (formDetails.name && formDetails.name.length < 3) {
     isError = true;
     errorIn = "name";
     return { isError, errorIn };
   }
-  if (!emailRegex.test(formDetails.email)) {
+  if (!validator.isEmail(formDetails.email)) {
     isError = true;
     errorIn = "email";
     return { isError, errorIn };

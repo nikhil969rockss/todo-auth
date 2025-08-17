@@ -6,11 +6,12 @@ import { RxCrossCircled } from "react-icons/rx";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { IoAddCircle } from "react-icons/io5";
 import { AnimatePresence, motion } from "motion/react";
+import { useRouter } from "next/navigation";
 
 const TodoInput = () => {
   const [todoInput, setTodoInput] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-
+  const router = useRouter();
   const { setAllTodos, errorMessage, loading, setLoading, setErrorMessage } =
     useTodos();
 
@@ -30,10 +31,14 @@ const TodoInput = () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ title: todoInput }),
+        credentials: "include",
       });
       const data = await response.json();
       if (response.status === 400) {
         setErrorMessage(data.message);
+      }
+      if (response.status === 401) {
+        router.push("/login");
       }
 
       if (response.ok) {

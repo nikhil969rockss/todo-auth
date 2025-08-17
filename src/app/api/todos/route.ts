@@ -1,10 +1,15 @@
 import { ApiErrorResponse } from "@/lib/ApiErrorResponse";
 import { ApiResponse } from "@/lib/ApiResonse";
+import { checkAuth } from "@/lib/checkAuth";
 import { connectToDb } from "@/lib/connectToDb";
 import Todo from "@/model/todo.model";
 
 export async function POST(request: Request) {
   await connectToDb();
+  const user = await checkAuth();
+  if (user instanceof Response || user instanceof Error) {
+    return user;
+  }
   try {
     const { title } = await request.json();
 
@@ -13,6 +18,7 @@ export async function POST(request: Request) {
     }
     const newTodo = await Todo.create({
       title,
+      userId: user?._id,
     });
 
     return ApiResponse("Todo created", newTodo, 201);
@@ -26,9 +32,13 @@ export async function POST(request: Request) {
 
 export async function GET(request: Request) {
   await connectToDb();
+  const user = await checkAuth();
+  if (user instanceof Response || user instanceof Error) {
+    return user;
+  }
 
   try {
-    const allTodos = await Todo.find();
+    const allTodos = await Todo.find({ userId: user?._id });
 
     if (!allTodos) {
       return ApiResponse("No Todos to shown", null, 400);

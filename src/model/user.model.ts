@@ -1,13 +1,18 @@
-import mongoose, { Document } from "mongoose";
+import mongoose, { Document, Model } from "mongoose";
 import bcrypt from "bcrypt";
 
 interface IUserSchema extends Document {
   fullname: string;
   email: string;
   password: string;
+  comparePassword(password: string): Promise<boolean>;
 }
 
-const userSchema = new mongoose.Schema<IUserSchema>(
+interface IUserModel extends Model<IUserSchema> {
+  hashPassword(password: string): Promise<boolean>;
+}
+
+const userSchema = new mongoose.Schema<IUserSchema, IUserModel>(
   {
     fullname: {
       type: String,
@@ -37,13 +42,15 @@ userSchema.statics.hashPassword = async function (password) {
   return await bcrypt.hash(password, 10);
 };
 
-userSchema.methods.comparePassword = async function (password: any) {
-  return await bcrypt.compare(this.password, password);
+userSchema.methods.comparePassword = async function (password: string) {
+  return await bcrypt.compare(password, this.password);
 };
 
 userSchema.methods.generateToken = function () {
   //NOTE:if needed jsonwebtoken
 };
 
-const Todo = mongoose.models.Todo || mongoose.model("Todo", userSchema);
-export default Todo;
+const User =
+  (mongoose.models.User as IUserModel) || mongoose.model("User", userSchema);
+
+export default User;

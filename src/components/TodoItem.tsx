@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { MdModeEditOutline } from "react-icons/md";
 import { RiDeleteBinFill } from "react-icons/ri";
 import { FaCheck } from "react-icons/fa";
@@ -16,12 +16,31 @@ const TodoItem = ({ todo }: { todo: Todo }) => {
   const [editInput, setEditInput] = useState(todo.title);
   const [isEditing, setIsEditing] = useState(false);
 
+  const lastTap = useRef(0);
+
+  const handleDoubleTapOnMobile = (e: React.TouchEvent) => {
+    e.preventDefault();
+    const now = Date.now();
+    if (now - lastTap.current < 300) {
+      handleEditTodo(
+        todo._id,
+        {
+          title: editInput,
+          completed: !todo.isCompleted,
+        },
+        true,
+      );
+      setEditMode(false);
+      setIsEditing(false);
+    }
+    lastTap.current = now;
+  };
+
   const handleEditTodo = async (
     id: string,
     updatedTodo: { title: string; completed: boolean },
+    keepEditMode: boolean = false,
   ) => {
-    console.log("return se pehele");
-
     setLoading(true);
 
     try {
@@ -34,6 +53,7 @@ const TodoItem = ({ todo }: { todo: Todo }) => {
           title: updatedTodo.title,
           completed: updatedTodo.completed,
         }),
+        credentials: "include",
       });
 
       const data = await response.json();
@@ -43,8 +63,10 @@ const TodoItem = ({ todo }: { todo: Todo }) => {
 
       if (response.ok) {
         setAllTodos(data.data.reverse());
-        setEditMode(false);
-        setIsEditing(false);
+        if (!keepEditMode) {
+          setEditMode(false);
+          setIsEditing(false);
+        }
       }
     } catch (error) {
       if (error instanceof Error) {
@@ -60,6 +82,7 @@ const TodoItem = ({ todo }: { todo: Todo }) => {
     try {
       const response = await fetch(`/api/todos/${id}`, {
         method: "DELETE",
+        credentials: "include",
       });
       const data = await response.json();
 
@@ -77,7 +100,7 @@ const TodoItem = ({ todo }: { todo: Todo }) => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
       exit={{ x: -1000 }}
-      className="group relative mt-6 flex items-center justify-between gap-3 rounded-md px-3 capitalize transition-colors duration-150 hover:bg-gray-700/30"
+      className="group relative mt-6 flex items-center justify-between gap-3 rounded-md px-3 capitalize transition-colors duration-150 max-lg:bg-gray-700/30 lg:hover:bg-gray-700/30"
     >
       {!isEditing ? (
         <motion.h3
@@ -91,6 +114,7 @@ const TodoItem = ({ todo }: { todo: Todo }) => {
               completed: !todo.isCompleted,
             })
           }
+          onTouchEnd={handleDoubleTapOnMobile}
           className={`${
             todo.isCompleted ? "line-through opacity-50" : ""
           } flex-1 py-3 select-none`}
@@ -116,14 +140,12 @@ const TodoItem = ({ todo }: { todo: Todo }) => {
           />
         </form>
       )}
-      <div
-        className={`${
-          isEditing && editMode
-            ? "visible opacity-100"
-            : !editMode
-              ? "opacity-0"
-              : "invisible opacity-0"
-        } flex items-center gap-3 transition-opacity duration-200 group-hover:opacity-100`}
+      <motion.div
+        className={`flex items-center gap-3 transition-all duration-200 ${
+          (isEditing && editMode) || !editMode
+            ? "visible opacity-100 transition-all duration-200"
+            : "invisible opacity-0 transition-all duration-200"
+        } opacity-100 lg:opacity-0 lg:group-hover:opacity-100`}
       >
         <button
           disabled={todo.isCompleted}
@@ -157,12 +179,12 @@ const TodoItem = ({ todo }: { todo: Todo }) => {
         >
           <RiDeleteBinFill className="text-[max(1.2vw,16px)]" />
         </button>
-      </div>
+      </motion.div>
       <p
         className={`absolute bottom-[-35%] left-0 w-full text-center text-xs transition-all delay-300 duration-150 select-none ${
           todo.isCompleted
-            ? "left-[200%] transition-all duration-300"
-            : "opacity-0 group-hover:opacity-30"
+            ? "left-[1000%] transition-all duration-300"
+            : "opacity-30 lg:opacity-0 lg:group-hover:opacity-30"
         }`}
       >
         double click to mark complete

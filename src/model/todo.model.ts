@@ -1,6 +1,11 @@
-import mongoose from "mongoose";
+import mongoose, { ObjectId } from "mongoose";
 
-const todoSchema = new mongoose.Schema({
+interface ITodoModel extends Document {
+  title: string;
+  isCompleted: boolean;
+  userId: ObjectId;
+}
+const todoSchema = new mongoose.Schema<ITodoModel>({
   title: {
     type: String,
     required: true,
@@ -11,6 +16,12 @@ const todoSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  userId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true,
+  },
 });
-const Todo = mongoose.models.Todo || mongoose.model("Todo", todoSchema);
+const Todo =
+  (mongoose.models.Todo ) || mongoose.model("Todo", todoSchema);
 export default Todo;
