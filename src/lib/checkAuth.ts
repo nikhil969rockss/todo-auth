@@ -4,25 +4,32 @@ import User from "@/model/user.model";
 import { cookies } from "next/headers";
 import { ApiErrorResponse } from "./ApiErrorResponse";
 import { cookieSignature } from "./cookieSignature";
+import Session from "@/model/session.model";
 
 export async function checkAuth() {
   try {
     const cookieStore = await cookies();
-    const [userId, signatureFromCookie] =
+    const [sessionId, signatureFromCookie] =
       cookieStore.get("userId")?.value.split(".") || [];
 
-    if (!userId) {
-      return ApiResponse("kindly please Login", null, 401);
+    if (!sessionId) {
+      return ApiResponse("session expires ,kindly please Login", null, 401);
     }
 
-    const signature = cookieSignature(userId);
+    const signature = cookieSignature(sessionId);
 
     if (signature !== signatureFromCookie) {
       return ApiResponse("kindly please Login", null, 401);
-    } 
+    }
     // The above code is working like JWT Token
-    
-    const user = await User.findById(userId);
+
+    const session = await Session.findById(sessionId);
+
+    if (!session) {
+      return ApiResponse("session expires,kindly please Login", null, 401);
+    }
+
+    const user = await User.findById(session.userId);
     if (!user) {
       return ApiResponse("User not found, Login again", null, 404);
     }
