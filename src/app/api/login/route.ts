@@ -1,6 +1,7 @@
 import { ApiErrorResponse } from "@/lib/ApiErrorResponse";
 import { ApiResponse } from "@/lib/ApiResonse";
 import { connectToDb } from "@/lib/connectToDb";
+import { cookieSignature } from "@/lib/cookieSignature";
 import User from "@/model/user.model";
 import { cookies } from "next/headers";
 
@@ -23,10 +24,11 @@ export async function POST(request: Request) {
     if (!isValidPassword) {
       return ApiResponse("Invlaid credentials", null, 400);
     }
+    const signature = cookieSignature(user.id);
 
-    cookieStore.set("userId", user.id, {
+    cookieStore.set("userId", `${user.id}.${signature}`, {
       httpOnly: true,
-      maxAge: 60 * 60*24,
+      maxAge: 60 * 60 * 24,
       sameSite: "strict",
     });
 

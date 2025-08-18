@@ -6,10 +6,8 @@ export const connectToDb = async () => {
       console.log("Already connected");
       return;
     }
-    await mongoose.connect("mongodb://127.0.0.1:27017/todo_app");
-
-    console.log(process.env.MONGO_LOCAL_URI);
-
+    await mongoose.connect(process.env.MONGO_LOCAL_URI as string);
+    
     console.log("conection to db established");
     console.log(mongoose.connection.readyState);
   } catch (error) {
