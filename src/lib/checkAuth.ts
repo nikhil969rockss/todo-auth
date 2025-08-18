@@ -3,23 +3,15 @@ import User from "@/model/user.model";
 
 import { cookies } from "next/headers";
 import { ApiErrorResponse } from "./ApiErrorResponse";
-import { cookieSignature } from "./cookieSignature";
+import { cookieSignature, verifyCookie } from "./cookieVerify";
 import Session from "@/model/session.model";
 
 export async function checkAuth() {
   try {
-    const cookieStore = await cookies();
-    const [sessionId, signatureFromCookie] =
-      cookieStore.get("userId")?.value.split(".") || [];
+    const sessionId = await verifyCookie();
 
     if (!sessionId) {
-      return ApiResponse("session expires ,kindly please Login", null, 401);
-    }
-
-    const signature = cookieSignature(sessionId);
-
-    if (signature !== signatureFromCookie) {
-      return ApiResponse("kindly please Login", null, 401);
+      return ApiResponse("session id expires ,kindly please Login", null, 401);
     }
     // The above code is working like JWT Token
 
@@ -29,7 +21,9 @@ export async function checkAuth() {
       return ApiResponse("session expires,kindly please Login", null, 401);
     }
 
-    const user = await User.findById(session.userId);
+    const user = await User.findById(session.userId).select(
+      "-password -createdAt -updatedAt -__v",
+    );
     if (!user) {
       return ApiResponse("User not found, Login again", null, 404);
     }

@@ -22,6 +22,5 @@ const todoSchema = new mongoose.Schema<ITodoModel>({
     required: true,
   },
 });
-const Todo =
-  (mongoose.models.Todo ) || mongoose.model("Todo", todoSchema);
+const Todo = mongoose.models.Todo || mongoose.model("Todo", todoSchema);
 export default Todo;
