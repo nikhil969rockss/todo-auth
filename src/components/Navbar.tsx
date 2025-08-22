@@ -80,33 +80,38 @@ const Navbar = () => {
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ x: 1000 }}
-            animate={{ x: 0 }}
-            exit={{ x: 1000 }}
-            transition={{ damping: 0.3, ease: "anticipate" }}
-            className="absolute top-0 right-0 z-[100] block h-full w-[50%] bg-black/50 backdrop-blur-md sm:hidden"
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 top-0 left-0 z-[100]"
           >
-            {/* close icon */}
-            <IoMdCloseCircleOutline
-              onClick={() => setOpen(false)}
-              className="absolute top-3 right-3 text-[22px]"
-            />
-            <div className="mt-16">
-              <div className="flex items-center gap-2 rounded-md bg-gray-500/10 p-3">
-                <FaUser size={10} />
-                {user.fullname}
+            <motion.div
+              initial={{ x: 1000 }}
+              animate={{ x: 0 }}
+              exit={{ x: 1000 }}
+              transition={{ damping: 0.3, ease: "anticipate" }}
+              className="absolute top-0 right-0 block h-full w-[50%] bg-black/50 backdrop-blur-md sm:hidden"
+            >
+              {/* close icon */}
+              <IoMdCloseCircleOutline
+                onClick={() => setOpen(false)}
+                className="absolute top-3 right-3 text-[22px]"
+              />
+              <div className="mt-16">
+                <div className="flex items-center gap-2 rounded-md bg-gray-500/10 p-3">
+                  <FaUser size={10} />
+                  {user.fullname}
+                </div>
+                <p className="flex items-center gap-2 rounded-md py-1 pl-3 text-sm text-gray-100/40">
+                  <MdOutlineMailOutline size={10} />
+                  {user.email}
+                </p>
+                <button
+                  onClick={handleLogout}
+                  className="mt-6 w-full cursor-pointer rounded-xl bg-red-500/50 px-4 py-2"
+                >
+                  Logout
+                </button>
               </div>
-              <p className="flex items-center gap-2 rounded-md py-1 pl-3 text-sm text-gray-100/40">
-                <MdOutlineMailOutline size={10} />
-                {user.email}
-              </p>
-              <button
-                onClick={handleLogout}
-                className="mt-6 w-full cursor-pointer rounded-xl bg-red-500/50 px-4 py-2"
-              >
-                Logout
-              </button>
-            </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -29,7 +29,6 @@ const page = () => {
       }));
     }
   };
-  //TODO: if user logged in redirect to home
 
   useEffect(() => {
     if (!state.success) setErrorMessage(state.message as string);
