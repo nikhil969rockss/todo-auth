@@ -77,7 +77,7 @@ const Navbar = () => {
                 <p>{userInfo?.email}</p>
               </div>
               <button
-              onClick={handleLogout}
+                onClick={handleLogout}
                 className="mt-3 w-full cursor-pointer rounded-xl bg-red-500/40 px-4 py-2 transition-all hover:bg-red-500/60 active:scale-95"
               >
                 Logout
@@ -111,7 +111,10 @@ const Navbar = () => {
                 <MdOutlineMailOutline size={10} />
                 {userInfo?.email}
               </p>
-              <button className="mt-6 w-full cursor-pointer rounded-xl bg-red-500/50 px-4 py-2">
+              <button
+                onClick={handleLogout}
+                className="mt-6 w-full cursor-pointer rounded-xl bg-red-500/50 px-4 py-2"
+              >
                 Logout
               </button>
             </div>

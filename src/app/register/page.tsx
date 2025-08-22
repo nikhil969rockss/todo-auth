@@ -1,11 +1,16 @@
 "use client";
 
-import CommonInput from "@/components/CommonInput";
-import { validateFormData } from "@/lib/ValidateFormData";
+// library imports
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { TbLoader2 } from "react-icons/tb";
+import z from "zod";
+
+import { registerUser } from "@/actions/user.action";
+import CommonInput from "@/components/CommonInput";
+import { registerUserSchema } from "@/lib/zodValidation";
+import Toast from "@/components/Toast";
 
 const INITIAL_FORM_DATA = {
   fullname: "",
@@ -14,27 +19,30 @@ const INITIAL_FORM_DATA = {
 };
 
 const INITIAL_ERROR = {
-  nameError: "",
-  emailError: "",
-  passwordError: "",
+  fullname: "",
+  email: "",
+  password: "",
+  message: "",
 };
 
 //UI Page
-
 const page = () => {
-  const [formData, setFormData] = useState(INITIAL_FORM_DATA);
-  const [formDataError, setFormDataError] = useState(INITIAL_ERROR);
-  const [error, setError] = useState("");
-  const [showMessage, setShowMessage] = useState(false);
+  const [registerData, setRegisterData] = useState(INITIAL_FORM_DATA);
+  const [formDataError, setFormDataError] = useState<any>(INITIAL_ERROR);
+  const [showMessage, setShowMessage] = useState(false); // for password hint
   const [focus, setFocus] = useState(false);
-  const [loading, setLoading] = useState(false);
+
+  const [state, formAction, isPending] = useActionState(registerUser, {
+    message: "",
+  });
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const router = useRouter();
 
+  // for password hint useEffect
   useEffect(() => {
     if (focus) {
-      if (formData.password.length < 6) {
+      if (registerData.password.length < 6) {
         setShowMessage(true);
       } else {
         setShowMessage(false);
@@ -42,8 +50,9 @@ const page = () => {
     } else {
       setShowMessage(false);
     }
-  }, [formData.password, focus]);
+  }, [registerData.password, focus]);
 
+  // for input focus at first time
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
@@ -52,69 +61,50 @@ const page = () => {
     const { name, value } = e.target || {};
 
     if (name) {
-      setFormData((prev) => ({
+      setRegisterData((prev) => ({
         ...prev,
         [name]: value,
       }));
     }
   };
 
-  const handleRegister = async (e: FormEvent) => {
-    e.preventDefault();
-    setFormDataError(INITIAL_ERROR);
-    const { isError, errorIn } = validateFormData(formData);
+  useEffect(() => {
+    if (!state.success && state.errors) {
+      setFormDataError(state.errors);
+    } else if (!state.success) {
+      setFormDataError(state.errors);
+    } else {
+      // if success
+      router.push("/login");
+    }
+  }, [state]);
 
-    if (isError && errorIn === "name") {
-      setFormDataError((prev) => ({
-        ...prev,
-        nameError: "Name should be at least 3 character",
-      }));
-      return;
-    }
-    if (isError && errorIn === "email") {
-      setFormDataError((prev) => ({
-        ...prev,
-        emailError: "Please Enter a valid Email address",
-      }));
-      return;
-    }
-    if (isError && errorIn === "password") {
-      setFormDataError((prev) => ({
-        ...prev,
-        passwordError: "Password must contain 6 character",
-      }));
-      return;
-    }
-    try {
-      setLoading(true);
-
-      const response = await fetch("/api/register", {
-        method: "POST",
-        body: JSON.stringify(formData),
-      });
-      const data = await response.json();
-      if (response.status === 400) {
-        setError(data.message);
-      }
-      if (response.ok) {
-        setFormData(INITIAL_FORM_DATA);
-        setFormDataError(INITIAL_ERROR);
-        router.push("/login");
-      }
-    } catch (error) {
-      if (error instanceof Error) {
-        console.log("Error in Regitering", error);
-        setError(error.message || "Failed to register");
-      }
-    } finally {
-      setLoading(false);
+  const handleRegisterUser = async (formData: FormData) => {
+    //validateion
+    const fullname = formData.get("fullname") as string;
+    const email = formData.get("email") as string;
+    const password = formData.get("password") as string;
+    const newUser = {
+      fullname,
+      email,
+      password,
+    };
+    const { success, data, error } = registerUserSchema.safeParse(newUser);
+    if (!success) {
+      console.log(z.flattenError(error).fieldErrors);
+      setFormDataError(z.flattenError(error).fieldErrors);
+    } else {
+      setFormDataError(INITIAL_ERROR);
+      formAction(formData);
     }
   };
 
   return (
     <main className="flex h-screen w-full items-center justify-center p-3">
+      <Toast type="success" message={state.message as string} />
       <form
-        onSubmit={handleRegister}
+        // onSubmit={handleResterAction}
+        action={handleRegisterUser}
         className="sm:text-md w-full max-w-xl rounded-lg p-8 text-sm shadow-md shadow-white/10"
       >
         <h1 className="mb-8 bg-gradient-to-b from-white/70 to-gray-400/30 bg-clip-text text-center text-[max(2vw,24px)] font-bold text-transparent">
@@ -128,11 +118,11 @@ const page = () => {
             lable="Your Name"
             placeholder="John Doe"
             type="text"
-            value={formData.fullname}
+            value={registerData.fullname}
             onChange={handleOnChange}
             required
             ref={inputRef}
-            errorMessage={formDataError.nameError}
+            errorMessage={formDataError?.fullname}
           />
           <CommonInput
             htmlFor="email"
@@ -141,10 +131,10 @@ const page = () => {
             lable="Your Email"
             placeholder="email@example.com"
             type="email"
-            value={formData.email}
+            value={registerData.email}
             onChange={handleOnChange}
             required
-            errorMessage={formDataError.emailError}
+            errorMessage={formDataError?.email}
           />
           <CommonInput
             htmlFor="password"
@@ -153,17 +143,19 @@ const page = () => {
             placeholder="password"
             type="password"
             name="password"
-            value={formData.password}
+            value={registerData.password}
             onChange={handleOnChange}
             required
             showMessage={showMessage}
             setFocus={setFocus}
-            errorMessage={formDataError.passwordError}
+            errorMessage={formDataError?.password}
           />
           <button className="flex cursor-pointer items-center justify-center rounded-md bg-blue-700/30 px-4 py-2 transition-colors hover:bg-blue-700/70">
-            {loading ? <TbLoader2 className="animate-spin" /> : "Register"}
+            {isPending ? <TbLoader2 className="animate-spin" /> : "Register"}
           </button>
-          {error && <p className="text-xs text-red-400">{error}</p>}
+          {formDataError?.message && (
+            <p className="text-xs text-red-400">{formDataError?.message}</p>
+          )}
         </div>
         <p className="sm:text-md mt-4 text-xs text-white/70">
           Already a User?{" "}

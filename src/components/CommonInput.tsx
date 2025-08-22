@@ -68,7 +68,15 @@ const CommonInput: React.FC<CommonInputProps> = ({
           </motion.p>
         )}
       </AnimatePresence>
-      {errorMessage && <p className="text-xs text-red-400">{errorMessage}</p>}
+      {errorMessage && (
+        <AnimatePresence>
+          <motion.p 
+            initial={{ y: -20 }}
+            animate={{ y: 0 }}
+            exit={{ x: -20, opacity: 0 }}
+          className="text-xs text-red-400">{errorMessage}</motion.p>
+        </AnimatePresence>
+      )}
     </div>
   );
 };

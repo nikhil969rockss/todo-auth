@@ -3,3 +3,11 @@ export type Todo = {
   title: string;
   isCompleted: boolean;
 };
+
+export type RegisterState = {
+  message?: string;
+  success?: boolean;
+  data?: any;
+  errors?: any;
+};
+

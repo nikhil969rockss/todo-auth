@@ -7,6 +7,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { IoAddCircle } from "react-icons/io5";
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
+import Toast from "./Toast";
 
 const TodoInput = () => {
   const [todoInput, setTodoInput] = useState("");
@@ -61,36 +62,10 @@ const TodoInput = () => {
     }
   };
 
-  useEffect(() => {
-    if (errorMessage) {
-      setTimeout(() => {
-        setErrorMessage("");
-      }, 2000);
-    }
-  }, [errorMessage]);
-
   return (
     <form onSubmit={handleAddTodo} className="mt-4 flex items-center gap-4">
       {/* Error div */}
-      <AnimatePresence>
-        {errorMessage && (
-          <motion.div
-            initial={{
-              y: -100,
-            }}
-            animate={{
-              y: 0,
-            }}
-            exit={{
-              y: -100,
-            }}
-            className="absolute top-0 left-0 flex w-full items-center justify-center gap-1 rounded-br-md rounded-bl-md bg-gray-800/40 p-2"
-          >
-            <RxCrossCircled />
-            <p>{errorMessage}</p>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <Toast type="error" message={errorMessage} />
       <input
         ref={inputRef}
         className="flex-1 rounded-md border border-white/10 p-3"
