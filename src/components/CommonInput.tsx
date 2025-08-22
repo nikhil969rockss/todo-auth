@@ -1,12 +1,12 @@
 import { AnimatePresence, motion } from "motion/react";
-import { Dispatch, RefObject, SetStateAction } from "react";
+import { ChangeEventHandler, Dispatch, RefObject, SetStateAction } from "react";
 import { CiCircleInfo } from "react-icons/ci";
 
 type CommonInputProps = {
   name: string;
   placeholder: string;
   value: string;
-  onChange: Dispatch<SetStateAction<any>>;
+  onChange: ChangeEventHandler<HTMLInputElement> | undefined;
   htmlFor: string;
   id: string;
   lable: string;
@@ -70,11 +70,14 @@ const CommonInput: React.FC<CommonInputProps> = ({
       </AnimatePresence>
       {errorMessage && (
         <AnimatePresence>
-          <motion.p 
+          <motion.p
             initial={{ y: -20 }}
             animate={{ y: 0 }}
             exit={{ x: -20, opacity: 0 }}
-          className="text-xs text-red-400">{errorMessage}</motion.p>
+            className="text-xs text-red-400"
+          >
+            {errorMessage}
+          </motion.p>
         </AnimatePresence>
       )}
     </div>

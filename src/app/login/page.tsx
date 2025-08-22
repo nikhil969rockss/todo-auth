@@ -10,7 +10,7 @@ import CommonInput from "@/components/CommonInput";
 import { loginUser } from "@/actions/user.action";
 import { useTodos } from "@/context/TodoContext";
 
-const page = () => {
+const Page = () => {
   const [loginData, setLoginData] = useState({
     email: "john@gmail.com",
     password: "123456",
@@ -37,7 +37,7 @@ const page = () => {
       console.log(user);
       router.push("/");
     }
-  }, [state]);
+  }, [state, setUser, user, router]);
 
   const handleLoginAction = async (formData: FormData) => {
     formAction(formData);
@@ -95,4 +95,4 @@ const page = () => {
   );
 };
 
-export default page;
+export default Page;

@@ -19,7 +19,7 @@ const Toast: React.FC<ToastProps> = ({ type, message, duration = 2000 }) => {
         setShowToast(false);
       }, duration);
     }
-  }, [message]);
+  }, [message, duration]);
   return (
     <AnimatePresence>
       {showToast && message && (

@@ -1,7 +1,7 @@
 import mongoose, { Document, Model } from "mongoose";
 import bcrypt from "bcrypt";
 
-interface IUserSchema extends Document {
+export interface IUserSchema extends Document {
   fullname: string;
   email: string;
   password: string;

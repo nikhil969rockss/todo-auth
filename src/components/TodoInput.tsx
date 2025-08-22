@@ -2,10 +2,8 @@
 
 import { useTodos } from "@/context/TodoContext";
 import { BiLoaderCircle } from "react-icons/bi";
-import { RxCrossCircled } from "react-icons/rx";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { IoAddCircle } from "react-icons/io5";
-import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import Toast from "./Toast";
 

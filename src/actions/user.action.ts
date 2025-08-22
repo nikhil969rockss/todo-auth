@@ -51,11 +51,18 @@ export const registerUser = async (
     });
     await newUser.save();
     return { success: true, message: "User created successfully" };
-  } catch (error: any) {
-    return {
-      success: false,
-      errors: { message: error.message || "something went wrong" },
-    };
+  } catch (error) {
+    if (error instanceof Error) {
+      return {
+        success: false,
+        errors: { message: error.message },
+      };
+    } else {
+      return {
+        success: false,
+        errors: { message: "something went wrong" },
+      };
+    }
   }
 };
 
@@ -99,10 +106,17 @@ export const loginUser = async (
     const data = { fullname: user.fullname, email: user.email };
 
     return { success: true, message: "user logged in successfully", data };
-  } catch (error: any) {
-    return {
-      success: false,
-      errors: { message: error.message || "something went wrong" },
-    };
+  } catch (error) {
+    if (error instanceof Error) {
+      return {
+        success: false,
+        errors: { message: error.message },
+      };
+    } else {
+      return {
+        success: false,
+        errors: { message: "something went wrong" },
+      };
+    }
   }
 };

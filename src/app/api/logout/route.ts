@@ -5,7 +5,7 @@ import { verifyCookie } from "@/lib/cookieVerify";
 import Session from "@/model/session.model";
 import { cookies } from "next/headers";
 
-export async function POST(request: Request) {
+export async function POST() {
   await connectToDb();
   const cookieStore = await cookies();
 

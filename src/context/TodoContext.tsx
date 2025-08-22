@@ -1,5 +1,5 @@
 "use client";
-
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Todo } from "@/types/types";
 import {
   createContext,
@@ -18,7 +18,7 @@ interface TodoContext {
   setLoading: Dispatch<SetStateAction<boolean>>;
   errorMessage: string;
   setErrorMessage: Dispatch<SetStateAction<string>>;
-  user?: any;
+  user?:  any;
   setUser: Dispatch<SetStateAction<any>>;
 }
 

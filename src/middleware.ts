@@ -1,8 +1,6 @@
 import { NextRequest } from "next/server";
 
 export const middleware = (request: NextRequest) => {
-  console.log(request);
-  console.log(request.cookies.get("SId"));
   if (request.cookies.get("SId")) {
     if (
       request.nextUrl.pathname === "/login" ||

@@ -26,7 +26,8 @@ const INITIAL_ERROR = {
 };
 
 //UI Page
-const page = () => {
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const Page = () => {
   const [registerData, setRegisterData] = useState(INITIAL_FORM_DATA);
   const [formDataError, setFormDataError] = useState<any>(INITIAL_ERROR);
   const [showMessage, setShowMessage] = useState(false); // for password hint
@@ -77,7 +78,7 @@ const page = () => {
       // if success
       router.push("/login");
     }
-  }, [state]);
+  }, [state, router]);
 
   const handleRegisterUser = async (formData: FormData) => {
     //validateion
@@ -89,7 +90,7 @@ const page = () => {
       email,
       password,
     };
-    const { success, data, error } = registerUserSchema.safeParse(newUser);
+    const { success,  error } = registerUserSchema.safeParse(newUser);
     if (!success) {
       console.log(z.flattenError(error).fieldErrors);
       setFormDataError(z.flattenError(error).fieldErrors);
@@ -168,4 +169,4 @@ const page = () => {
   );
 };
 
-export default page;
+export default Page;

@@ -1,8 +1,6 @@
-import { Todo } from "@/types/types";
-
-export function ApiResponse(
+export function ApiResponse<T>(
   message: string,
-  data: Todo[] | [] | {} | null = null,
+  data: T | null = null,
   status: number = 200,
 ) {
   return Response.json(

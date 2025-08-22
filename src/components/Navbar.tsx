@@ -1,6 +1,6 @@
 "use client";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { HiUserCircle } from "react-icons/hi2";
 import { IoMdCloseCircleOutline } from "react-icons/io";
 import { FaUser } from "react-icons/fa";
@@ -9,13 +9,7 @@ import { useRouter } from "next/navigation";
 import { useTodos } from "@/context/TodoContext";
 
 const Navbar = () => {
-  type UserInfo = {
-    id: string;
-    fullname: string;
-    email: string;
-  };
   const [open, setOpen] = useState(false);
-  const [userInfo, setUserInfo] = useState<UserInfo>();
   const { user, setUser } = useTodos();
   const router = useRouter();
 
@@ -59,11 +53,11 @@ const Navbar = () => {
             >
               <div className="flex items-center gap-2">
                 <FaUser />
-                <p>{user.fullname}</p>
+                <p>{user?.fullname}</p>
               </div>
               <div className="mt-3 flex items-center gap-2 text-xs text-gray-100/40">
                 <MdOutlineMailOutline />
-                <p>{user.email}</p>
+                <p>{user?.email}</p>
               </div>
               <button
                 onClick={handleLogout}
@@ -81,7 +75,7 @@ const Navbar = () => {
         {open && (
           <motion.div
             onClick={() => setOpen(false)}
-            className="fixed inset-0 top-0 left-0 z-[100]"
+            className="fixed inset-0 top-0 left-0 z-[100] sm:hidden"
           >
             <motion.div
               initial={{ x: 1000 }}
@@ -98,11 +92,11 @@ const Navbar = () => {
               <div className="mt-16">
                 <div className="flex items-center gap-2 rounded-md bg-gray-500/10 p-3">
                   <FaUser size={10} />
-                  {user.fullname}
+                  {user?.fullname}
                 </div>
                 <p className="flex items-center gap-2 rounded-md py-1 pl-3 text-sm text-gray-100/40">
                   <MdOutlineMailOutline size={10} />
-                  {user.email}
+                  {user?.email}
                 </p>
                 <button
                   onClick={handleLogout}

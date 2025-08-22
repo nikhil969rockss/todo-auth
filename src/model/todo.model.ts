@@ -1,6 +1,6 @@
 import mongoose, { ObjectId } from "mongoose";
 
-interface ITodoModel extends Document {
+export interface ITodoModel extends Document {
   title: string;
   isCompleted: boolean;
   userId: ObjectId;

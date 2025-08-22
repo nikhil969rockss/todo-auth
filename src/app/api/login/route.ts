@@ -1,7 +1,7 @@
 import { ApiErrorResponse } from "@/lib/ApiErrorResponse";
 import { ApiResponse } from "@/lib/ApiResonse";
 import { connectToDb } from "@/lib/connectToDb";
-import { cookieSignature, cookieSignIn } from "@/lib/cookieVerify";
+import { cookieSignIn } from "@/lib/cookieVerify";
 import Session from "@/model/session.model";
 import User from "@/model/user.model";
 import { cookies } from "next/headers";

@@ -17,7 +17,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
       }
     }
     fetchUser();
-  }, []);
+  }, [setUser]);
   return <div>{children}</div>;
 };
 

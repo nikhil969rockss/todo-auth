@@ -7,7 +7,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 const AllTodos = () => {
-  const { allTodos, setAllTodos, setLoading, loading } = useTodos();
+  const { allTodos, setAllTodos, setLoading } = useTodos();
   const router = useRouter();
   useEffect(() => {
     const getAllTodos = async () => {
@@ -32,7 +32,7 @@ const AllTodos = () => {
       }
     };
     getAllTodos();
-  }, []);
+  }, [setAllTodos, setLoading, router]);
 
   return (
     <AnimatePresence>
