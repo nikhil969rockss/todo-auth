@@ -1,9 +1,8 @@
 import { ApiResponse } from "@/lib/ApiResonse";
 import User from "@/model/user.model";
 
-import { cookies } from "next/headers";
 import { ApiErrorResponse } from "./ApiErrorResponse";
-import { cookieSignature, verifyCookie } from "./cookieVerify";
+import { verifyCookie } from "./cookieVerify";
 import Session from "@/model/session.model";
 
 export async function checkAuth() {

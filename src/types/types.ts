@@ -11,3 +11,9 @@ export type RegisterState = {
   errors?: any;
 };
 
+export type LoginState = {
+  message?: string;
+  success?: boolean;
+  data?: any;
+  errors?: any;
+};

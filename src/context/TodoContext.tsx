@@ -18,6 +18,8 @@ interface TodoContext {
   setLoading: Dispatch<SetStateAction<boolean>>;
   errorMessage: string;
   setErrorMessage: Dispatch<SetStateAction<string>>;
+  user?: any;
+  setUser: Dispatch<SetStateAction<any>>;
 }
 
 export const TodoContext = createContext<TodoContext | undefined>(undefined);
@@ -36,6 +38,7 @@ const TodoContextProvider = ({ children }: { children: React.ReactNode }) => {
   const [editMode, setEditMode] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [user, setUser] = useState<any>({});
 
   return (
     <TodoContext.Provider
@@ -48,6 +51,8 @@ const TodoContextProvider = ({ children }: { children: React.ReactNode }) => {
         setLoading,
         errorMessage,
         setErrorMessage,
+        user,
+        setUser,
       }}
     >
       {children}

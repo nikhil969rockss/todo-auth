@@ -1,55 +1,52 @@
 "use client";
-import CommonInput from "@/components/CommonInput";
+//Library imports
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { TbLoader2 } from "react-icons/tb";
+
+//custom imports
+import CommonInput from "@/components/CommonInput";
+import { loginUser } from "@/actions/user.action";
+import { useTodos } from "@/context/TodoContext";
 
 const page = () => {
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
+  const [loginData, setLoginData] = useState({
+    email: "john@gmail.com",
+    password: "123456",
   });
   const [errorMessage, setErrorMessage] = useState("");
+  const [state, formAction, isPending] = useActionState(loginUser, {});
+  const { user, setUser } = useTodos();
   const router = useRouter();
 
   const handleOnChange = (e: { target: { name: string; value: string } }) => {
     const { name, value } = e.target;
     if (name) {
-      setFormData((prev) => ({
+      setLoginData((prev) => ({
         ...prev,
         [name]: value,
       }));
     }
   };
+  //TODO: if user logged in redirect to home
 
-  const handleLogin = async (e: FormEvent) => {
-    e.preventDefault();
-    try {
-      const response = await fetch("/api/login", {
-        method: "POST",
-        body: JSON.stringify(formData),
-        credentials: "include",
-      });
-      const data = await response.json();
-      if (response.status === 400) {
-        setErrorMessage(data.message);
-      }
-
-      if (response.ok) {
-        router.push("/");
-      }
-    } catch (error) {
-      console.log("Error in Login", error);
-      if (error instanceof Error) {
-        setErrorMessage(error.message || "Failed to register");
-      }
+  useEffect(() => {
+    if (!state.success) setErrorMessage(state.message as string);
+    else {
+      setUser(state.data);
+      console.log(user);
+      router.push("/");
     }
-  };
+  }, [state]);
 
+  const handleLoginAction = async (formData: FormData) => {
+    formAction(formData);
+  };
   return (
     <main className="flex h-screen w-full items-center justify-center p-3">
       <form
-        onSubmit={handleLogin}
+        action={handleLoginAction}
         className="sm:text-md md w-full max-w-xl rounded-lg p-8 text-sm shadow-md shadow-white/10"
       >
         <h1 className="mb-8 bg-gradient-to-b from-white/70 to-gray-400/30 bg-clip-text text-center text-[max(2vw,24px)] font-bold text-transparent">
@@ -64,7 +61,7 @@ const page = () => {
             type="email"
             name="email"
             required
-            value={formData.email}
+            value={loginData.email}
             onChange={handleOnChange}
           />
           <CommonInput
@@ -75,11 +72,11 @@ const page = () => {
             type="password"
             name="password"
             required
-            value={formData.password}
+            value={loginData.password}
             onChange={handleOnChange}
           />
-          <button className="cursor-pointer rounded-md bg-blue-700/30 px-4 py-2 transition-colors hover:bg-blue-700/70">
-            Login
+          <button className="flex cursor-pointer items-center justify-center rounded-md bg-blue-700/30 px-4 py-2 transition-colors hover:bg-blue-700/70">
+            {isPending ? <TbLoader2 className="animate-spin" /> : "Login"}
           </button>
           {errorMessage && (
             <p className="text-xs text-red-400">{errorMessage}</p>

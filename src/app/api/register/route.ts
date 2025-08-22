@@ -1,3 +1,5 @@
+// This route end point is for if you use fetch from the client
+
 import validator from "validator";
 import { ApiErrorResponse } from "@/lib/ApiErrorResponse";
 import { ApiResponse } from "@/lib/ApiResonse";
@@ -41,4 +43,3 @@ export async function POST(request: Request) {
     }
   }
 }
-

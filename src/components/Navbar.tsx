@@ -6,6 +6,7 @@ import { IoMdCloseCircleOutline } from "react-icons/io";
 import { FaUser } from "react-icons/fa";
 import { MdOutlineMailOutline } from "react-icons/md";
 import { useRouter } from "next/navigation";
+import { useTodos } from "@/context/TodoContext";
 
 const Navbar = () => {
   type UserInfo = {
@@ -15,22 +16,8 @@ const Navbar = () => {
   };
   const [open, setOpen] = useState(false);
   const [userInfo, setUserInfo] = useState<UserInfo>();
+  const { user, setUser } = useTodos();
   const router = useRouter();
-
-  useEffect(() => {
-    async function fetchUser() {
-      try {
-        const response = await fetch("/api/user");
-        const data = await response.json();
-        if (response.ok) {
-          setUserInfo(data.data);
-        }
-      } catch (error) {
-        console.log("Error fetching user", error);
-      }
-    }
-    fetchUser();
-  }, []);
 
   const handleLogout = async () => {
     try {
@@ -38,12 +25,14 @@ const Navbar = () => {
         method: "POSt",
       });
       if (response.ok) {
+        setUser(null);
         router.push("/login");
       }
     } catch (error) {
       console.log("Error in handleLogut", error);
     }
   };
+
   return (
     <nav className="mx-auto flex max-w-[800px] items-center justify-between p-5">
       <h1 className="bg-gradient-to-r from-blue-500 via-white to-neutral-800 bg-clip-text text-[max(2vw,24px)] font-bold">
@@ -70,11 +59,11 @@ const Navbar = () => {
             >
               <div className="flex items-center gap-2">
                 <FaUser />
-                <p>{userInfo?.fullname}</p>
+                <p>{user.fullname}</p>
               </div>
               <div className="mt-3 flex items-center gap-2 text-xs text-gray-100/40">
                 <MdOutlineMailOutline />
-                <p>{userInfo?.email}</p>
+                <p>{user.email}</p>
               </div>
               <button
                 onClick={handleLogout}
@@ -105,11 +94,11 @@ const Navbar = () => {
             <div className="mt-16">
               <div className="flex items-center gap-2 rounded-md bg-gray-500/10 p-3">
                 <FaUser size={10} />
-                {userInfo?.fullname}
+                {user.fullname}
               </div>
               <p className="flex items-center gap-2 rounded-md py-1 pl-3 text-sm text-gray-100/40">
                 <MdOutlineMailOutline size={10} />
-                {userInfo?.email}
+                {user.email}
               </p>
               <button
                 onClick={handleLogout}

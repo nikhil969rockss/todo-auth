@@ -1,9 +1,12 @@
 "use server";
 
 import { connectToDb } from "@/lib/connectToDb";
+import { cookieSignIn } from "@/lib/cookieVerify";
 import { registerUserSchema } from "@/lib/zodValidation";
+import Session from "@/model/session.model";
 import User from "@/model/user.model";
-import { RegisterState } from "@/types/types";
+import { LoginState, RegisterState } from "@/types/types";
+import { cookies } from "next/headers";
 import z from "zod";
 
 export const registerUser = async (
@@ -15,7 +18,7 @@ export const registerUser = async (
   const password = formData.get("password") as string;
   if (!fullname || !email || !password) {
     return {
-      message: "All fields are required",
+      errors: { message: "All fields are required" },
       success: false,
     };
   }
@@ -48,6 +51,54 @@ export const registerUser = async (
     });
     await newUser.save();
     return { success: true, message: "User created successfully" };
+  } catch (error: any) {
+    return {
+      success: false,
+      errors: { message: error.message || "something went wrong" },
+    };
+  }
+};
+
+// login
+
+export const loginUser = async (
+  prevState: LoginState,
+  formData: FormData,
+): Promise<LoginState> => {
+  const email = formData.get("email") as string;
+  const password = formData.get("password") as string;
+
+  if (!email || !password) {
+    return { success: false, errors: { message: "All fields are required" } };
+  }
+  await connectToDb();
+  try {
+    const cookieStore = await cookies();
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      return { success: false, errors: { message: "Invalid credentials" } };
+    }
+    const isValidPassword = await user.comparePassword(password);
+
+    if (!isValidPassword) {
+      return { success: false, errors: { message: "Invalid credentials" } };
+    }
+
+    const session = await Session.create({
+      userId: user._id,
+    });
+    const { sessionId } = cookieSignIn(session.id);
+
+    cookieStore.set("SId", sessionId, {
+      httpOnly: true,
+      maxAge: 60 * 60 * 24,
+      sameSite: "strict",
+    });
+
+    const data = { fullname: user.fullname, email: user.email };
+
+    return { success: true, message: "user logged in successfully", data };
   } catch (error: any) {
     return {
       success: false,
