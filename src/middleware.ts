@@ -1,7 +1,10 @@
 import { NextRequest } from "next/server";
 
 export const middleware = (request: NextRequest) => {
-  if (request.cookies.get("SId")) {
+  // Check for either SId cookie (custom auth) or NextAuth session cookie
+  const isAuthenticated = request.cookies.get("SId") || request.cookies.get("authjs.session-token");
+  
+  if (isAuthenticated) {
     if (
       request.nextUrl.pathname === "/login" ||
       request.nextUrl.pathname === "/register"
@@ -16,3 +19,4 @@ export const middleware = (request: NextRequest) => {
 export const config = {
   matcher: ["/", "/login", "/register"],
 };
+

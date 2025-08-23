@@ -5,6 +5,7 @@ export interface IUserSchema extends Document {
   fullname: string;
   email: string;
   password: string;
+  image: string;
   comparePassword(password: string): Promise<boolean>;
 }
 
@@ -32,6 +33,10 @@ const userSchema = new mongoose.Schema<IUserSchema, IUserModel>(
       type: String,
       required: [true, "Password is required"],
       trim: true,
+    },
+    image: {
+      type: String,
+      default: "https://i.ibb.co/4pDNDk1/avatar.png",
     },
   },
   {

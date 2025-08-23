@@ -11,6 +11,8 @@ import { registerUser } from "@/actions/user.action";
 import CommonInput from "@/components/CommonInput";
 import { registerUserSchema } from "@/lib/zodValidation";
 import Toast from "@/components/Toast";
+import SignInWithGoogleButton from "@/components/SignInWithGoogleButton";
+import { useSession } from "next-auth/react";
 
 const INITIAL_FORM_DATA = {
   fullname: "",
@@ -39,6 +41,7 @@ const Page = () => {
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const router = useRouter();
+  const session = useSession();
 
   // for password hint useEffect
   useEffect(() => {
@@ -74,8 +77,7 @@ const Page = () => {
       setFormDataError(state.errors);
     } else if (!state.success) {
       setFormDataError(state.errors);
-    } else {
-      // if success
+    } else if (state.success) {
       router.push("/login");
     }
   }, [state, router]);
@@ -90,7 +92,7 @@ const Page = () => {
       email,
       password,
     };
-    const { success,  error } = registerUserSchema.safeParse(newUser);
+    const { success, error } = registerUserSchema.safeParse(newUser);
     if (!success) {
       console.log(z.flattenError(error).fieldErrors);
       setFormDataError(z.flattenError(error).fieldErrors);
@@ -101,12 +103,12 @@ const Page = () => {
   };
 
   return (
-    <main className="flex h-screen w-full items-center justify-center p-3">
+    <main className="mx-auto mt-10 flex w-full max-w-xl flex-col items-center justify-center rounded-lg p-8 text-sm shadow-md shadow-white/10 sm:mt-24">
       <Toast type="success" message={state.message as string} />
       <form
         // onSubmit={handleResterAction}
         action={handleRegisterUser}
-        className="sm:text-md w-full max-w-xl rounded-lg p-8 text-sm shadow-md shadow-white/10"
+        className="w-full sm:text-[16px]"
       >
         <h1 className="mb-8 bg-gradient-to-b from-white/70 to-gray-400/30 bg-clip-text text-center text-[max(2vw,24px)] font-bold text-transparent">
           Register
@@ -154,17 +156,19 @@ const Page = () => {
           <button className="flex cursor-pointer items-center justify-center rounded-md bg-blue-700/30 px-4 py-2 transition-colors hover:bg-blue-700/70">
             {isPending ? <TbLoader2 className="animate-spin" /> : "Register"}
           </button>
+
           {formDataError?.message && (
             <p className="text-xs text-red-400">{formDataError?.message}</p>
           )}
         </div>
-        <p className="sm:text-md mt-4 text-xs text-white/70">
+        <p className="mt-4 text-xs text-white/70 sm:text-[16px]">
           Already a User?{" "}
           <Link className="hover:text-blue-400 hover:underline" href={"/login"}>
             Login
           </Link>
         </p>
       </form>
+      <SignInWithGoogleButton className="mt-4" />
     </main>
   );
 };

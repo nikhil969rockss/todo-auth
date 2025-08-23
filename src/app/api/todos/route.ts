@@ -1,14 +1,21 @@
 import { ApiErrorResponse } from "@/lib/ApiErrorResponse";
 import { ApiResponse } from "@/lib/ApiResonse";
-import { checkAuth } from "@/lib/checkAuth";
+import { checkAuth, checkGoogleAuth } from "@/lib/checkAuth";
 import { connectToDb } from "@/lib/connectToDb";
 import Todo, { ITodoModel } from "@/model/todo.model";
 
 export async function POST(request: Request): Promise<Response | undefined> {
   await connectToDb();
-  const user = await checkAuth();
+  // Try custom auth first, then Google auth if that fails
+  let user = await checkAuth();
+  
   if (user instanceof Response) {
-    return user as Response;
+    // If custom auth failed, try Google auth
+    user = await checkGoogleAuth();
+    
+    if (user instanceof Response) {
+      return user as Response;
+    }
   }
   try {
     const { title } = await request.json();
@@ -32,9 +39,16 @@ export async function POST(request: Request): Promise<Response | undefined> {
 
 export async function GET(): Promise<Response | undefined> {
   await connectToDb();
-  const user = await checkAuth();
+  // Try custom auth first, then Google auth if that fails
+  let user = await checkAuth();
+  
   if (user instanceof Response) {
-    return user as Response;
+    // If custom auth failed, try Google auth
+    user = await checkGoogleAuth();
+    
+    if (user instanceof Response) {
+      return user as Response;
+    }
   }
 
   try {

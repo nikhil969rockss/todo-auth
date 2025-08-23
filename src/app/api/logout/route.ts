@@ -17,6 +17,7 @@ export async function POST() {
     await Session.findByIdAndDelete(sessionId);
     //clear cookies as well
     cookieStore.delete("SId");
+    cookieStore.delete("authjs.session-token");
     return ApiResponse("logout successfull", null, 200);
   } catch (error) {
     console.log("Error logging out", error);

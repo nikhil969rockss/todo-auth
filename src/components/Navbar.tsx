@@ -7,11 +7,13 @@ import { FaUser } from "react-icons/fa";
 import { MdOutlineMailOutline } from "react-icons/md";
 import { useRouter } from "next/navigation";
 import { useTodos } from "@/context/TodoContext";
+import { useSession } from "next-auth/react";
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
   const { user, setUser } = useTodos();
   const router = useRouter();
+  const { data } = useSession();
 
   const handleLogout = async () => {
     try {
@@ -49,15 +51,15 @@ const Navbar = () => {
               initial={{ scale: 0, y: -50 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ y: -100, scale: 0 }}
-              className="absolute top-[120%] right-[-50%] hidden w-[280px] rounded-md bg-gradient-to-b from-gray-500/30 to-gray-900/40 p-2 text-[16px] md:block"
+              className="absolute top-[120%] right-[-50%] z-[10] hidden w-[280px] rounded-md bg-gradient-to-b from-gray-500/30 to-gray-900/40 p-2 text-[16px] md:block"
             >
               <div className="flex items-center gap-2">
                 <FaUser />
-                <p>{user?.fullname}</p>
+                <p>{user?.fullname || data?.user?.name}</p>
               </div>
               <div className="mt-3 flex items-center gap-2 text-xs text-gray-100/40">
                 <MdOutlineMailOutline />
-                <p>{user?.email}</p>
+                <p>{user?.email || data?.user?.email}</p>
               </div>
               <button
                 onClick={handleLogout}
@@ -92,11 +94,11 @@ const Navbar = () => {
               <div className="mt-16">
                 <div className="flex items-center gap-2 rounded-md bg-gray-500/10 p-3">
                   <FaUser size={10} />
-                  {user?.fullname}
+                  {user?.fullname || data?.user?.name}
                 </div>
                 <p className="flex items-center gap-2 rounded-md py-1 pl-3 text-sm text-gray-100/40">
                   <MdOutlineMailOutline size={10} />
-                  {user?.email}
+                  {user?.email || data?.user?.email}
                 </p>
                 <button
                   onClick={handleLogout}
