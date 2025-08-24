@@ -33,7 +33,6 @@ const Page = () => {
 
   useEffect(() => {
     if (!state.success) {
-      console.log("me chala");
       setErrorMessage(state?.errors?.message as string);
     } else {
       setUser(state.data);
@@ -41,8 +40,6 @@ const Page = () => {
       router.push("/");
     }
   }, [state, setUser, user, router]);
-  console.log(state);
-  console.log(errorMessage);
 
   const handleLoginAction = async (formData: FormData) => {
     formAction(formData);
