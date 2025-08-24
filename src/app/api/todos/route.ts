@@ -8,11 +8,11 @@ export async function POST(request: Request): Promise<Response | undefined> {
   await connectToDb();
   // Try custom auth first, then Google auth if that fails
   let user = await checkAuth();
-  
+
   if (user instanceof Response) {
     // If custom auth failed, try Google auth
     user = await checkGoogleAuth();
-    
+
     if (user instanceof Response) {
       return user as Response;
     }
@@ -41,11 +41,11 @@ export async function GET(): Promise<Response | undefined> {
   await connectToDb();
   // Try custom auth first, then Google auth if that fails
   let user = await checkAuth();
-  
+
   if (user instanceof Response) {
     // If custom auth failed, try Google auth
     user = await checkGoogleAuth();
-    
+
     if (user instanceof Response) {
       return user as Response;
     }

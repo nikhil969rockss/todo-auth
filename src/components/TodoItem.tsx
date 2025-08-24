@@ -16,7 +16,7 @@ const TodoItem = ({ todo }: { todo: Todo }) => {
   const [editInput, setEditInput] = useState(todo.title);
   const [isEditing, setIsEditing] = useState(false);
 
-  const lastTap = useRef(0);// for double tap on mobile
+  const lastTap = useRef(0); // for double tap on mobile
 
   const handleDoubleTapOnMobile = (e: React.TouchEvent) => {
     e.preventDefault();

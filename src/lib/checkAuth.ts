@@ -42,25 +42,25 @@ export async function checkGoogleAuth() {
   if (!authJsSessionGoogle) {
     return ApiResponse("Session Expired, Please login", null, 401);
   }
-  
+
   try {
     // Get user from session using the auth function from our auth.ts file
     const { auth } = await import("@/auth");
     const session = await auth();
-    
+
     if (!session || !session.user) {
       return ApiResponse("Invalid session, Please login again", null, 401);
     }
-    
+
     // Find or create user in database
     const user = await User.findOne({ email: session.user.email }).select(
-      "-password -createdAt -updatedAt -__v"
+      "-password -createdAt -updatedAt -__v",
     );
-    
+
     if (!user) {
       return ApiResponse("User not found, Login again", null, 404);
     }
-    
+
     return user;
   } catch (error) {
     console.log("Error in checkGoogleAuth", error);

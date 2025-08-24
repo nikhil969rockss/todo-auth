@@ -43,7 +43,7 @@ const TodoContextProvider = ({ children }: { children: React.ReactNode }) => {
   const [errorMessage, setErrorMessage] = useState("");
   const [user, setUser] = useState<any>({});
   const router = useRouter();
-  const {  status } = useSession();
+  const { status } = useSession();
 
   useEffect(() => {
     const getAllTodos = async () => {
@@ -68,7 +68,7 @@ const TodoContextProvider = ({ children }: { children: React.ReactNode }) => {
       }
     };
     getAllTodos();
-  }, [setAllTodos, setLoading, router]);
+  }, [setAllTodos, setLoading, router, status]);
 
   return (
     <TodoContext.Provider

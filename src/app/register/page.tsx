@@ -12,7 +12,6 @@ import CommonInput from "@/components/CommonInput";
 import { registerUserSchema } from "@/lib/zodValidation";
 import Toast from "@/components/Toast";
 import SignInWithGoogleButton from "@/components/SignInWithGoogleButton";
-import { useSession } from "next-auth/react";
 
 const INITIAL_FORM_DATA = {
   fullname: "",
@@ -41,7 +40,6 @@ const Page = () => {
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const router = useRouter();
-  const session = useSession();
 
   // for password hint useEffect
   useEffect(() => {
