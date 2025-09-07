@@ -6,7 +6,7 @@ export const connectToDb = async () => {
       console.log("Already connected");
       return;
     }
-    await mongoose.connect(process.env.MONGO_LOCAL_URI as string);
+    await mongoose.connect(process.env.MONGO_CLOUD_URI as string);
 
     console.log("conection to db established");
     console.log(mongoose.connection.readyState);
